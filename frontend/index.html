@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Support Hub</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 800px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      margin-bottom: 2rem;
+    }
+    h1 { font-size: 1.5rem; margin-top: 0; color: var(--text); }
+    label { font-weight: 600; font-size: 0.875rem; display: block; margin-bottom: 0.5rem; }
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      resize: vertical;
+    }
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: var(--primary-hover); }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-right: 0.5rem;
+    }
+    .output-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem; }
+    .metric { background: #f1f5f9; padding: 1rem; border-radius: 8px; text-align: center; }
+    .metric span { display: block; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; }
+    .metric strong { font-size: 1.125rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>AI Support Ticket Portal</h1>
+      <label for="ticketText">Describe your issue or query:</label>
+      <textarea id="ticketText" placeholder="e.g. I was charged twice for my subscription this month..."></textarea>
+      <button onclick="analyzeTicket()">Submit & Analyze</button>
+    </div>
+
+    <div class="card" id="resultsCard" style="display: none;">
+      <h2>AI Ticket Analysis</h2>
+      <p id="summaryText" style="color: var(--text-muted);"></p>
+      <div class="output-grid">
+        <div class="metric"><span>Category</span><strong id="categoryVal">-</strong></div>
+        <div class="metric"><span>Sentiment</span><strong id="sentimentVal">-</strong></div>
+        <div class="metric"><span>Priority</span><strong id="priorityVal">-</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function analyzeTicket() {
+      const text = document.getElementById('ticketText').value;
+      if (!text) return alert('Please enter a description');
+
+      const btn = document.querySelector('button');
+      btn.innerText = 'Analyzing with Gemini...';
+      btn.disabled = true;
+
+      try {
+        const response = await fetch('/api/tickets/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ticket_id: 'TCK-' + Date.now(), user_id: 'usr-demo', text })
+        });
+        const data = await response.json();
+        
+        document.getElementById('resultsCard').style.display = 'block';
+        document.getElementById('summaryText').innerText = data.analysis.summary;
+        document.getElementById('categoryVal').innerText = data.analysis.category;
+        document.getElementById('sentimentVal').innerText = data.analysis.sentiment;
+        document.getElementById('priorityVal').innerText = data.analysis.priority;
+      } catch (err) {
+        alert('Error submitting ticket: ' + err.message);
+      } finally {
+        btn.innerText = 'Submit & Analyze';
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
