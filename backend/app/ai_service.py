@@ -4,7 +4,7 @@ from vertexai.generative_models import GenerativeModel
 
 def analyze_ticket_with_gemini(ticket_text: str, project_id: str, region: str) -> dict:
     vertexai.init(project=project_id, location=region)
-    model = GenerativeModel("gemini-1.5-flash")
+    model = GenerativeModel("gemini-2.5-flash")
 
     prompt = f"""
     Analyze the following support ticket text:

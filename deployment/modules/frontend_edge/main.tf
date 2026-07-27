@@ -40,6 +40,14 @@ resource "google_compute_security_policy" "waf_policy" {
   name        = "support-hub-waf-policy"
   description = "Cloud Armor WAF policy protecting Support Hub API"
 
+  # Without this, json_parsing defaults to DISABLED and the preconfigured
+  # sqli/xss rules evaluate the raw JSON body as unstructured text, so the
+  # request's own {, ", : syntax trips false-positive SQLi/XSS blocks on
+  # every application/json POST (e.g. /api/tickets/analyze).
+  advanced_options_config {
+    json_parsing = "STANDARD"
+  }
+
   rule {
     action   = "allow"
     priority = "2147483647"
