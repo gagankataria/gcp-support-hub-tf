@@ -64,7 +64,7 @@ Custom VPC (`app-vpc`) with separate `app` and `db` subnets. Cloud Run reaches t
 ### Backend service
 `backend/app/main.py` exposes:
 - `GET /health`
-- `POST /api/tickets/analyze` — delegates to `analyze_ticket_with_gemini` (`app/ai_service.py`), which calls Vertex AI's `gemini-1.5-flash` and parses the response as JSON (category/sentiment/priority/summary).
+- `POST /api/tickets/analyze` — delegates to `analyze_ticket_with_gemini` (`app/ai_service.py`), which calls Vertex AI's `gemini-2.5-flash` and parses the response as JSON (category/sentiment/priority/summary).
 - `GET /api/test-connections` — ad-hoc connectivity check for Redis, Cloud SQL, and Firestore; reads `REDIS_HOST`/`REDIS_AUTH`/`DB_HOST`/`DB_PASSWORD` env vars but the Cloud Run service definition (`compute/cloud_run.tf`) currently only injects `PROJECT_ID`/`REGION` — those envs aren't wired up. The Postgres check is also stale: it does password auth via `psycopg2.connect(password=...)`, but the DB user is now IAM-authenticated (see below) and has no password — this check needs to be rewritten to fetch an IAM access token (e.g. via `google.auth` + `enable_iam_auth` on the connector) before it will work. The Firestore client there also uses a hardcoded project ID rather than the `PROJECT_ID` env var used elsewhere in the file.
 
 ### Database authentication

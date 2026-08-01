@@ -38,8 +38,11 @@ resource "google_sql_database" "default_db" {
 }
 
 # IAM-authenticated DB user for the Cloud Run backend (no password to manage/store)
+# Postgres IAM usernames are capped at 63 bytes; the full SA email overflows that,
+# so the ".gserviceaccount.com" suffix is dropped here to match the username Cloud
+# SQL's IAM auth proxy derives automatically at connection time.
 resource "google_sql_user" "cloudrun_iam_user" {
-  name     = var.cloudrun_sa_email
+  name     = trimsuffix(var.cloudrun_sa_email, ".gserviceaccount.com")
   instance = google_sql_database_instance.postgres.name
   type     = "CLOUD_IAM_SERVICE_ACCOUNT"
 }
